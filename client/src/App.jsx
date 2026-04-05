@@ -1,121 +1,122 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
-import './App.css'
+import React, { useEffect } from 'react';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { useAuth } from './context/AuthContext';
+import { connectSocket, disconnectSocket } from './services/socket';
 
-function App() {
-  const [count, setCount] = useState(0)
+// Customer Pages
+import Home from './pages/customer/Home';
+import Shop from './pages/customer/Shop';
+import Cart from './pages/customer/Cart';
+import Checkout from './pages/customer/Checkout';
+import OrderTracking from './pages/customer/OrderTracking';
+import OrderHistory from './pages/customer/OrderHistory';
+import Profile from './pages/customer/Profile';
+
+// Rider Pages
+import RiderDashboard from './pages/rider/Dashboard';
+import ActiveOrders from './pages/rider/ActiveOrders';
+import Earnings from './pages/rider/Earnings';
+import RiderProfile from './pages/rider/RiderProfile';
+
+// Common
+import Login from './pages/Login';
+import Register from './pages/Register';
+
+const ProtectedRoute = ({ children, role }) => {
+  const { user, loading } = useAuth();
+  if (loading) return <div className="h-screen w-screen flex items-center justify-center bg-charcoal">
+    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+  </div>;
+  if (!user) return <Navigate to="/login" />;
+  if (role && user.role !== role) return <Navigate to="/" />;
+  return children;
+};
+
+const App = () => {
+  const { user } = useAuth();
+  const location = useLocation();
+
+  useEffect(() => {
+    if (user) {
+      connectSocket();
+    } else {
+      disconnectSocket();
+    }
+  }, [user]);
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <div className="min-h-screen bg-charcoal text-white selection:bg-primary/30">
+      <Routes>
+        {/* Public */}
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
 
-      <div className="ticks"></div>
+        {/* Customer App */}
+        <Route path="/" element={
+          <ProtectedRoute role="customer">
+            <Home />
+          </ProtectedRoute>
+        } />
+        <Route path="/shop" element={
+          <ProtectedRoute role="customer">
+            <Shop />
+          </ProtectedRoute>
+        } />
+        <Route path="/cart" element={
+          <ProtectedRoute role="customer">
+            <Cart />
+          </ProtectedRoute>
+        } />
+        <Route path="/checkout" element={
+          <ProtectedRoute role="customer">
+            <Checkout />
+          </ProtectedRoute>
+        } />
+        <Route path="/order/:id" element={
+          <ProtectedRoute role="customer">
+            <OrderTracking />
+          </ProtectedRoute>
+        } />
+        <Route path="/orders" element={
+          <ProtectedRoute role="customer">
+            <OrderHistory />
+          </ProtectedRoute>
+        } />
+        <Route path="/profile" element={
+          <ProtectedRoute role="customer">
+            <Profile />
+          </ProtectedRoute>
+        } />
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+        {/* Rider App */}
+        <Route path="/rider/dashboard" element={
+          <ProtectedRoute role="rider">
+            <RiderDashboard />
+          </ProtectedRoute>
+        } />
+        <Route path="/rider/active" element={
+          <ProtectedRoute role="rider">
+            <ActiveOrders />
+          </ProtectedRoute>
+        } />
+        <Route path="/rider/earnings" element={
+          <ProtectedRoute role="rider">
+            <Earnings />
+          </ProtectedRoute>
+        } />
+        <Route path="/rider/profile" element={
+          <ProtectedRoute role="rider">
+            <RiderProfile />
+          </ProtectedRoute>
+        } />
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
-}
+        {/* Generic redirects based on role */}
+        <Route path="*" element={
+          user?.role === 'rider' ? <Navigate to="/rider/dashboard" /> : <Navigate to="/" />
+        } />
+      </Routes>
+    </div>
+  );
+};
 
-export default App
+export default App;
