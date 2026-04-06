@@ -10,45 +10,14 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-enum Role {
-  customer
-  rider
-  admin
-}
-
-enum OrderStatus {
-  pending
-  confirmed
-  packing
-  picked_up
-  on_the_way
-  delivered
-  cancelled
-}
-
-enum PaymentMethod {
-  upi
-  card
-  cod
-}
-
-enum PaymentStatus {
-  pending
-  paid
-  failed
-}
-
-enum DiscountType {
-  flat
-  percent
-}
+// Enums are not supported in SQLite, using String instead
 
 model User {
   id           String   @id @default(uuid())
   phone        String   @unique
   email        String?  @unique
   name         String?
-  role         Role     @default(customer)
+  role         String   @default("customer") // role: customer, rider, admin
   passwordHash String?
   fcmToken     String?
   isVerified   Boolean  @default(false)
@@ -124,13 +93,13 @@ model Order {
   customerId      String
   riderId         String?
   addressId       String
-  status          OrderStatus   @default(pending)
+  status          String        @default("pending") // status: pending, confirmed, packing, picked_up, on_the_way, delivered, cancelled
   subtotal        Float
   deliveryFee     Float
   tax             Float
   total           Float
-  paymentMethod   PaymentMethod
-  paymentStatus   PaymentStatus @default(pending)
+  paymentMethod   String        // paymentMethod: upi, card, cod
+  paymentStatus   String        @default("pending") // paymentStatus: pending, paid, failed
   razorpayOrderId String?
   notes           String?
   createdAt       DateTime      @default(now())
@@ -211,7 +180,7 @@ model Offer {
   id            String       @id @default(uuid())
   code          String       @unique
   description   String?
-  discountType  DiscountType
+  discountType  String       // discountType: flat, percent
   discountValue Float
   minOrder      Float
   maxUses       Int?
