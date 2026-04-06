@@ -6,25 +6,49 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlserver"
+  provider = "sqlite"
   url      = env("DATABASE_URL")
 }
 
-// Enums are not supported in MS SQL Server Prisma provider.
-// We will use String types in the schema and handle validation in the application logic.
+enum Role {
+  customer
+  rider
+  admin
+}
 
-// Role: customer, rider, admin
-// OrderStatus: pending, confirmed, packing, picked_up, on_the_way, delivered, cancelled
-// PaymentMethod: upi, card, cod
-// PaymentStatus: pending, paid, failed
-// DiscountType: flat, percent
+enum OrderStatus {
+  pending
+  confirmed
+  packing
+  picked_up
+  on_the_way
+  delivered
+  cancelled
+}
+
+enum PaymentMethod {
+  upi
+  card
+  cod
+}
+
+enum PaymentStatus {
+  pending
+  paid
+  failed
+}
+
+enum DiscountType {
+  flat
+  percent
+}
 
 model User {
   id           String   @id @default(uuid())
   phone        String   @unique
   email        String?  @unique
   name         String?
-  role         String   @default("customer")
+  role         Role     @default(customer)
   passwordHash String?
   fcmToken     String?
   isVerified   Boolean  @default(false)
@@ -65,8 +89,8 @@ model Address {
   area      String?
   city      String
   pincode   String?
-  lat       Decimal @db.Decimal(9, 6)
-  lng       Decimal @db.Decimal(9, 6)
+  lat       Float
+  lng       Float
   isDefault Boolean @default(false)
 
   user   User    @relation(fields: [userId], references: [id])
@@ -80,8 +104,8 @@ model Product {
   name        String
   description String?
   category    String
-  price       Decimal @db.Decimal(10, 2)
-  mrp         Decimal @db.Decimal(10, 2)
+  price       Float
+  mrp         Float
   unit        String
   imageUrl    String?
   stock       Int     @default(0)
@@ -100,21 +124,21 @@ model Order {
   customerId      String
   riderId         String?
   addressId       String
-  status          String        @default("pending")
-  subtotal        Decimal       @db.Decimal(10, 2)
-  deliveryFee     Decimal       @db.Decimal(10, 2)
-  tax             Decimal       @db.Decimal(10, 2)
-  total           Decimal       @db.Decimal(10, 2)
-  paymentMethod   String
-  paymentStatus   String        @default("pending")
+  status          OrderStatus   @default(pending)
+  subtotal        Float
+  deliveryFee     Float
+  tax             Float
+  total           Float
+  paymentMethod   PaymentMethod
+  paymentStatus   PaymentStatus @default(pending)
   razorpayOrderId String?
   notes           String?
   createdAt       DateTime      @default(now())
   deliveredAt     DateTime?
 
-  customer   User       @relation("CustomerOrders", fields: [customerId], references: [id], onDelete: Cascade)
-  rider      User?      @relation("RiderOrders", fields: [riderId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  address    Address    @relation(fields: [addressId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  customer   User       @relation("CustomerOrders", fields: [customerId], references: [id])
+  rider      User?      @relation("RiderOrders", fields: [riderId], references: [id])
+  address    Address    @relation(fields: [addressId], references: [id])
   items      OrderItem[]
   earnings   Earning[]
   reviews    Review[]
@@ -127,10 +151,10 @@ model OrderItem {
   orderId   String
   productId String
   quantity  Int
-  price     Decimal @db.Decimal(10, 2)
+  price     Float
 
-  order   Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  order   Order   @relation(fields: [orderId], references: [id])
+  product Product @relation(fields: [productId], references: [id])
 
   @@map("order_items")
 }
@@ -141,11 +165,11 @@ model Rider {
   vehicleNumber   String?
   licenseNumber   String?
   isOnline        Boolean @default(false)
-  currentLat      Decimal? @db.Decimal(9, 6)
-  currentLng      Decimal? @db.Decimal(9, 6)
-  rating          Decimal @default(5.0) @db.Decimal(3, 2)
+  currentLat      Float?
+  currentLng      Float?
+  rating          Float @default(5.0)
   totalDeliveries Int     @default(0)
-  totalEarnings   Decimal @default(0) @db.Decimal(12, 2)
+  totalEarnings   Float @default(0)
   currentOrderId  String?
 
   user User @relation(fields: [id], references: [id])
@@ -157,12 +181,12 @@ model Earning {
   id       String  @id @default(uuid())
   riderId  String
   orderId  String
-  amount   Decimal @db.Decimal(10, 2)
+  amount   Float
   date     DateTime @default(now())
   settled  Boolean @default(false)
 
-  rider User  @relation(fields: [riderId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  order Order @relation(fields: [orderId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  rider User  @relation(fields: [riderId], references: [id])
+  order Order @relation(fields: [orderId], references: [id])
 
   @@map("earnings")
 }
@@ -176,9 +200,9 @@ model Review {
   comment    String?
   createdAt  DateTime @default(now())
 
-  order    Order @relation(fields: [orderId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  customer User  @relation("CustomerReviews", fields: [customerId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  rider    User  @relation("RiderReviews", fields: [riderId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  order    Order @relation(fields: [orderId], references: [id])
+  customer User  @relation("CustomerReviews", fields: [customerId], references: [id])
+  rider    User  @relation("RiderReviews", fields: [riderId], references: [id])
 
   @@map("reviews")
 }
@@ -187,9 +211,9 @@ model Offer {
   id            String       @id @default(uuid())
   code          String       @unique
   description   String?
-  discountType  String
-  discountValue Decimal      @db.Decimal(10, 2)
-  minOrder      Decimal      @db.Decimal(10, 2)
+  discountType  DiscountType
+  discountValue Float
+  minOrder      Float
   maxUses       Int?
   usedCount     Int          @default(0)
   validFrom     DateTime?
