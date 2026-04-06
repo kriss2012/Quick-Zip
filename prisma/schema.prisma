@@ -6,49 +6,25 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "sqlserver"
   url      = env("DATABASE_URL")
 }
 
-enum Role {
-  customer
-  rider
-  admin
-}
+// Enums are not supported in MS SQL Server Prisma provider.
+// We will use String types in the schema and handle validation in the application logic.
 
-enum OrderStatus {
-  pending
-  confirmed
-  packing
-  picked_up
-  on_the_way
-  delivered
-  cancelled
-}
-
-enum PaymentMethod {
-  upi
-  card
-  cod
-}
-
-enum PaymentStatus {
-  pending
-  paid
-  failed
-}
-
-enum DiscountType {
-  flat
-  percent
-}
+// Role: customer, rider, admin
+// OrderStatus: pending, confirmed, packing, picked_up, on_the_way, delivered, cancelled
+// PaymentMethod: upi, card, cod
+// PaymentStatus: pending, paid, failed
+// DiscountType: flat, percent
 
 model User {
   id           String   @id @default(uuid())
   phone        String   @unique
   email        String?  @unique
   name         String?
-  role         Role     @default(customer)
+  role         String   @default("customer")
   passwordHash String?
   fcmToken     String?
   isVerified   Boolean  @default(false)
@@ -124,21 +100,21 @@ model Order {
   customerId      String
   riderId         String?
   addressId       String
-  status          OrderStatus   @default(pending)
+  status          String        @default("pending")
   subtotal        Decimal       @db.Decimal(10, 2)
   deliveryFee     Decimal       @db.Decimal(10, 2)
   tax             Decimal       @db.Decimal(10, 2)
   total           Decimal       @db.Decimal(10, 2)
-  paymentMethod   PaymentMethod
-  paymentStatus   PaymentStatus @default(pending)
+  paymentMethod   String
+  paymentStatus   String        @default("pending")
   razorpayOrderId String?
   notes           String?
   createdAt       DateTime      @default(now())
   deliveredAt     DateTime?
 
-  customer   User       @relation("CustomerOrders", fields: [customerId], references: [id])
-  rider      User?      @relation("RiderOrders", fields: [riderId], references: [id])
-  address    Address    @relation(fields: [addressId], references: [id])
+  customer   User       @relation("CustomerOrders", fields: [customerId], references: [id], onDelete: Cascade)
+  rider      User?      @relation("RiderOrders", fields: [riderId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  address    Address    @relation(fields: [addressId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   items      OrderItem[]
   earnings   Earning[]
   reviews    Review[]
@@ -153,8 +129,8 @@ model OrderItem {
   quantity  Int
   price     Decimal @db.Decimal(10, 2)
 
-  order   Order   @relation(fields: [orderId], references: [id])
-  product Product @relation(fields: [productId], references: [id])
+  order   Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
 
   @@map("order_items")
 }
@@ -185,8 +161,8 @@ model Earning {
   date     DateTime @default(now())
   settled  Boolean @default(false)
 
-  rider User  @relation(fields: [riderId], references: [id])
-  order Order @relation(fields: [orderId], references: [id])
+  rider User  @relation(fields: [riderId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  order Order @relation(fields: [orderId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   @@map("earnings")
 }
@@ -200,9 +176,9 @@ model Review {
   comment    String?
   createdAt  DateTime @default(now())
 
-  order    Order @relation(fields: [orderId], references: [id])
-  customer User  @relation("CustomerReviews", fields: [customerId], references: [id])
-  rider    User  @relation("RiderReviews", fields: [riderId], references: [id])
+  order    Order @relation(fields: [orderId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  customer User  @relation("CustomerReviews", fields: [customerId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  rider    User  @relation("RiderReviews", fields: [riderId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   @@map("reviews")
 }
@@ -211,7 +187,7 @@ model Offer {
   id            String       @id @default(uuid())
   code          String       @unique
   description   String?
-  discountType  DiscountType
+  discountType  String
   discountValue Decimal      @db.Decimal(10, 2)
   minOrder      Decimal      @db.Decimal(10, 2)
   maxUses       Int?
