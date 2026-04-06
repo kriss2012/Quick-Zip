@@ -7,16 +7,16 @@ export default {
   theme: {
     extend: {
       colors: {
-        primary: "#FFD600", // Electric Yellow
-        charcoal: "#1A1A1A", // Deep Charcoal
-        accent: "#FF4B4B", // Hot Coral
+        primary: "#FFD600",
+        accent: "#FF4D00",
+        charcoal: "#0F0F0F",
       },
       fontFamily: {
-        heading: ["Clash Display", "sans-serif"],
-        body: ["Satoshi", "sans-serif"],
+        heading: ['Clash Display', 'sans-serif'],
+        body: ['Satoshi', 'sans-serif'],
       },
       backgroundImage: {
-        'gradient-premium': 'linear-gradient(135deg, #1A1A1A 0%, #2A2A2A 100%)',
+        'gradient-premium': 'linear-gradient(135deg, #1A1A1A 0%, #0F0F0F 100%)',
       }
     },
   },
