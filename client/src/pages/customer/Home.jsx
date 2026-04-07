@@ -1,3 +1,20 @@
+import React from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { Link } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
+import Navbar from '../../components/Navbar';
+import BottomNav from '../../components/BottomNav';
+import api from '../../services/api';
+import { useCart } from '../../context/CartContext';
+import { 
+  Search, ChevronRight, Zap, Clock, ShieldCheck, 
+  Star, ShoppingBag, ArrowRight, Tag, Info
+} from 'lucide-react';
+import { cn } from '../../utils/cn';
+
+import ProductCard from '../../components/ProductCard';
+import banner1 from '../../assets/banner1.png';
+
 const Home = () => {
   const { data: featuredProducts, isLoading: productsLoading } = useQuery({
     queryKey: ['products', 'featured'],
