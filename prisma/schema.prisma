@@ -14,13 +14,13 @@ datasource db {
 
 model User {
   id           String   @id @default(uuid())
-  phone        String   @unique
-  email        String?  @unique
+  phone        String?
+  email        String   @unique
   name         String?
   role         String   @default("customer") // role: customer, rider, admin
   passwordHash String?
   fcmToken     String?
-  isVerified   Boolean  @default(false)
+  isVerified   Boolean  @default(true) // Defaulting to true for email-pass users
   createdAt    DateTime @default(now())
 
   addresses Address[]
@@ -30,24 +30,10 @@ model User {
   earnings  Earning[]
   reviewsGiven    Review[]   @relation("CustomerReviews")
   reviewsReceived Review[]   @relation("RiderReviews")
-  otpCodes  OtpCode[]
 
   @@map("users")
 }
 
-model OtpCode {
-  id        String   @id @default(uuid())
-  userId    String
-  phone     String
-  code      String
-  expiresAt DateTime
-  used      Boolean  @default(false)
-  createdAt DateTime @default(now())
-
-  user User @relation(fields: [userId], references: [id])
-
-  @@map("otp_codes")
-}
 
 model Address {
   id        String  @id @default(uuid())
