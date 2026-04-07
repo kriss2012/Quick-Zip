@@ -1,19 +1,32 @@
-import React from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { Link } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
-import Navbar from '../../components/Navbar';
-import BottomNav from '../../components/BottomNav';
-import api from '../../services/api';
-import { useCart } from '../../context/CartContext';
-import { 
-  Search, ChevronRight, Zap, Clock, ShieldCheck, 
-  Star, ShoppingBag, ArrowRight, Tag, Info
-} from 'lucide-react';
-import { cn } from '../../utils/cn';
+const Home = () => {
+  const { data: featuredProducts, isLoading: productsLoading } = useQuery({
+    queryKey: ['products', 'featured'],
+    queryFn: async () => {
+      const { data } = await api.get('/products/featured');
+      return data;
+    },
+  });
 
-import ProductCard from '../../components/ProductCard';
-import banner1 from '../../assets/banner1.png';
+  const { data: categories } = useQuery({
+    queryKey: ['categories'],
+    queryFn: async () => {
+      const { data } = await api.get('/products/categories');
+      return data;
+    },
+  });
+
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: { 
+      opacity: 1,
+      transition: { staggerChildren: 0.1 }
+    }
+  };
+
+  const itemVariants = {
+    hidden: { y: 20, opacity: 0 },
+    visible: { y: 0, opacity: 1 }
+  };
 
   return (
     <div className="min-h-screen pb-28 bg-white selection:bg-primary/30">
