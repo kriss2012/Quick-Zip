@@ -9,15 +9,15 @@ export default {
       colors: {
         primary: "#FFD600",
         accent: "#FF4D00",
-        charcoal: "#0F0F0F",
+        'blinkit-green': "#0C831F",
+        'blinkit-bg': "#F7F7F7",
+        'blinkit-border': "#EBEBEB",
+        'blinkit-text': "#1A1A1A",
       },
       fontFamily: {
         heading: ['Clash Display', 'sans-serif'],
         body: ['Satoshi', 'sans-serif'],
       },
-      backgroundImage: {
-        'gradient-premium': 'linear-gradient(135deg, #1A1A1A 0%, #0F0F0F 100%)',
-      }
     },
   },
   plugins: [],
