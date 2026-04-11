@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import Navbar from '../../components/Navbar';
 import BottomNav from '../../components/BottomNav';
+import AddressForm from '../../components/AddressForm';
 import api from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { User, Phone, Mail, MapPin, Plus, Trash2, LogOut, ChevronRight, Settings, ShieldCheck } from 'lucide-react';
@@ -27,6 +28,11 @@ const Profile = () => {
     } catch (err) {
       toast.error('Failed to delete address');
     }
+  };
+
+  const handleAddressCreated = async () => {
+    setShowAddAddress(false);
+    await refetch();
   };
 
   return (
@@ -58,10 +64,22 @@ const Profile = () => {
         <section className="space-y-4">
           <div className="flex items-center justify-between px-1">
             <h3 className="text-sm font-black text-gray-500 uppercase tracking-widest">Saved Addresses</h3>
-            <button className="text-primary text-[10px] font-black uppercase tracking-widest flex items-center gap-1">
+            <button
+              onClick={() => setShowAddAddress((current) => !current)}
+              className="text-primary text-[10px] font-black uppercase tracking-widest flex items-center gap-1"
+            >
               <Plus size={14} /> Add New
             </button>
           </div>
+
+          {showAddAddress && (
+            <AddressForm
+              title="Save a new address"
+              description="These addresses are used during checkout and delivery tracking."
+              onCreated={handleAddressCreated}
+              onCancel={() => setShowAddAddress(false)}
+            />
+          )}
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {addresses?.map((addr) => (
