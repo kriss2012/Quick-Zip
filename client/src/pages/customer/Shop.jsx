@@ -1,14 +1,12 @@
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import Navbar from '../../components/Navbar';
 import BottomNav from '../../components/BottomNav';
 import api from '../../services/api';
-import { useCart } from '../../context/CartContext';
 import { 
-  Search, Filter, Zap, SlidersHorizontal, 
-  PackageSearch, ArrowLeft, ShoppingBag, Star 
+  Search, Zap, SlidersHorizontal, PackageSearch, ShoppingBag
 } from 'lucide-react';
 import { cn } from '../../utils/cn';
 
@@ -190,4 +188,3 @@ const Shop = () => {
 };
 
 export default Shop;
-
