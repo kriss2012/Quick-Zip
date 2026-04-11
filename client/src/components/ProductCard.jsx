@@ -1,15 +1,16 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Plus, Zap } from 'lucide-react';
+import { Plus, Zap, Clock, Minus } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 
 const ProductCard = ({ product }) => {
-  const { addToCart, cartItems } = useCart();
+  const { addToCart, cartItems, updateQuantity } = useCart();
   const quantity = cartItems.find(item => item.id === product.id)?.quantity || 0;
 
   // Simulate Bestseller / New status for high-fidelity feel
-  const isBestseller = product.id % 4 === 0;
-  const isNew = product.price > 200 && product.id % 3 === 0;
+  const productSeed = product.id?.charCodeAt?.(0) || 0;
+  const isBestseller = productSeed % 4 === 0;
+  const isNew = product.price > 200 && productSeed % 3 === 0;
 
   return (
     <motion.div 
@@ -80,10 +81,10 @@ const ProductCard = ({ product }) => {
             {quantity > 0 ? (
               <div className="flex items-center gap-4 bg-blinkit-green text-white px-2 py-1.5 rounded-xl font-black text-xs shadow-lg shadow-blinkit-green/20">
                 <button 
-                  onClick={() => addToCart({ ...product, quantity: -1 })} 
+                  onClick={() => updateQuantity(product.id, -1)} 
                   className="w-6 h-6 flex items-center justify-center hover:bg-white/10 rounded-lg transition-colors"
                 >
-                  {quantity === 1 ? <Plus className="rotate-45" size={14} /> : '-'}
+                  {quantity === 1 ? <Plus className="rotate-45" size={14} /> : <Minus size={14} />}
                 </button>
                 <motion.span 
                   key={quantity}
