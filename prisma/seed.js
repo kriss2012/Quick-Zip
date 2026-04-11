@@ -3,6 +3,15 @@ const bcrypt = require('bcryptjs');
 
 const prisma = new PrismaClient();
 
+function deterministicProductId(name) {
+  return require('crypto')
+    .createHash('md5')
+    .update(name)
+    .digest('hex')
+    .slice(0, 32)
+    .replace(/(.{8})(.{4})(.{4})(.{4})(.{12})/, '$1-$2-$3-$4-$5');
+}
+
 async function main() {
   console.log('🌱 Seeding Quick-Zip database...');
 
@@ -131,11 +140,12 @@ async function main() {
   ];
 
   for (const product of products) {
+    const productId = deterministicProductId(product.name);
     await prisma.product.upsert({
-      where: { id: product.name },
+      where: { id: productId },
       update: {},
       create: {
-        id: require('crypto').createHash('md5').update(product.name).digest('hex').slice(0, 36).replace(/(.{8})(.{4})(.{4})(.{4})(.{12})/, '$1-$2-$3-$4-$5'),
+        id: productId,
         ...product,
         price: product.price,
         mrp: product.mrp,
