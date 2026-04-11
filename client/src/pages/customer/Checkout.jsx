@@ -1,12 +1,14 @@
-import React, { useState } from 'react';
-import { useQuery, useMutation } from '@tanstack/react-query';
+import React, { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
 import Navbar from '../../components/Navbar';
 import BottomNav from '../../components/BottomNav';
+import AddressForm from '../../components/AddressForm';
 import api from '../../services/api';
 import { useCart } from '../../context/CartContext';
 import { MapPin, Plus, ChevronRight, Zap, CreditCard, Banknote, Ticket, Loader2 } from 'lucide-react';
+import { cn } from '../../utils/cn';
 
 const Checkout = () => {
   const { cart, subtotal, clearCart, itemCount } = useCart();
@@ -15,6 +17,7 @@ const Checkout = () => {
   const [coupon, setCoupon] = useState('');
   const [discount, setDiscount] = useState(0);
   const [isPlacing, setIsPlacing] = useState(false);
+  const [showAddressForm, setShowAddressForm] = useState(false);
   const navigate = useNavigate();
 
   const { data: addresses, refetch: refetchAddresses } = useQuery({
@@ -25,6 +28,24 @@ const Checkout = () => {
       return data;
     },
   });
+
+  useEffect(() => {
+    if (!selectedAddress && addresses?.length) {
+      setSelectedAddress(addresses.find((address) => address.isDefault) || addresses[0]);
+    }
+  }, [addresses, selectedAddress]);
+
+  useEffect(() => {
+    if (!cart.length) {
+      navigate('/cart');
+    }
+  }, [cart.length, navigate]);
+
+  const handleAddressCreated = async (address) => {
+    setSelectedAddress(address);
+    setShowAddressForm(false);
+    await refetchAddresses();
+  };
 
   const { data: rangeStatus } = useQuery({
     queryKey: ['range-check', selectedAddress?.id],
@@ -93,10 +114,22 @@ const Checkout = () => {
             <section className="white-card space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-bold text-blinkit-text lowercase italic">delivery address</h3>
-                <button className="text-blinkit-green text-xs font-black uppercase tracking-tighter hover:underline flex items-center gap-1 bg-blinkit-green/5 px-3 py-1.5 rounded-lg transition-all">
+                <button
+                  onClick={() => setShowAddressForm((current) => !current)}
+                  className="text-blinkit-green text-xs font-black uppercase tracking-tighter hover:underline flex items-center gap-1 bg-blinkit-green/5 px-3 py-1.5 rounded-lg transition-all"
+                >
                   <Plus size={14} /> Add New
                 </button>
               </div>
+
+              {(showAddressForm || !addresses?.length) && (
+                <AddressForm
+                  title="Add a delivery address"
+                  description="Use a Pune address within range so checkout and tracking can work."
+                  onCreated={handleAddressCreated}
+                  onCancel={addresses?.length ? () => setShowAddressForm(false) : undefined}
+                />
+              )}
               
               <div className="space-y-3">
                 {addresses?.map((addr) => (
