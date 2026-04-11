@@ -41,10 +41,21 @@ export const CartProvider = ({ children }) => {
 
   const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
   const itemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+  const totalAmount = subtotal.toFixed(2);
 
   return (
     <CartContext.Provider
-      value={{ cart, addToCart, removeFromCart, updateQuantity, clearCart, subtotal, itemCount }}
+      value={{
+        cart,
+        cartItems: cart,
+        addToCart,
+        removeFromCart,
+        updateQuantity,
+        clearCart,
+        subtotal,
+        totalAmount,
+        itemCount,
+      }}
     >
       {children}
     </CartContext.Provider>
